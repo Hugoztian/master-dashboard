@@ -1,3 +1,8 @@
+# Changelog — 2026-11-28
+- Refresh of the live sibling data.js mappings (page still loads each dashboard’s data.js at runtime). Last updated at the top of page one is **28 Nov 2026, 10:30 SGT**.
+- What’s new date parser now accepts both ISO (`2026-11-28`) and `28 Nov 2026` dates, and sorts by parsed day. The old first-10-characters parse treated Tesla’s dates as year 202 and dropped all TSLA items from the 7-day feed and 48h highlight.
+- Overview: Alphabet card now shows last data build from `GOOG_DATA.lastUpdated`. Berkshire “Next earnings” no longer uses `next.date` (that field is the 25 Jan 2027 yen-note maturity); it uses the comingUp results item (unconfirmed). NVIDIA last-build formats the ISO timestamp as SGT. Micron next-earnings line prefers the company date.
+
 # Changelog — 2026-11-07
 - Berkshire card reads the shared Micron quote for `BRK.B` when `brkb-dashboard.cashcache.workers.dev` is down, and reads build, B-equivalent shares, 10-Q BVPS, next earnings, and `whatsNewThisWeek` from `BRK_DATA`. Removed the hardcoded ~$352.8 / ~1.54x row. Scan schedule is Mon–Sat 9:00 SGT. P/E stays blank because data.js does not publish one.
 
