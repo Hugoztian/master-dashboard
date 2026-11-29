@@ -25,9 +25,11 @@ html.light .warn{color:#9a6a00;border-color:#d9b25c}html.light .ok{color:#127a45
 .tabs button.on{color:var(--tx);border-color:var(--a);font-weight:650}
 .panel{display:none}.panel.on{display:block}
 .wn{border:1px solid var(--bd);border-radius:12px;padding:12px 16px;margin:0}.wn h2{margin:0 0 8px}.wr{padding:8px 0;border-top:1px solid rgba(128,128,128,.2);font-size:14px;line-height:1.45}.wr:first-child{border-top:0}.wr.aged{opacity:.62;color:var(--mut)}.wr.new48{font-weight:600}.wr.new48 a{font-weight:600}.wr .d{display:inline-block;min-width:92px;color:var(--mut);font-variant-numeric:tabular-nums;margin-right:4px}.wr.new48 .d{font-weight:700}.nb{display:inline-block;color:#fff;font-size:11px;border-radius:8px;padding:0 6px;margin-right:6px;font-weight:700;letter-spacing:.02em;vertical-align:1px}.bdg{display:inline-block;font-weight:700;padding:1px 8px;border-radius:999px;color:#fff;margin-right:6px;font-size:.85em}.wt{font-size:.85em;margin-top:6px}
+td:first-child{white-space:nowrap;padding-right:12px;color:var(--mut)}td:last-child{overflow-wrap:anywhere}
+.stale{display:inline-block;font-size:11px;padding:1px 7px;border-radius:99px;border:1px solid #6b5a2e;color:#ffc857;margin-left:6px;vertical-align:1px}html.light .stale{color:#9a6a00;border-color:#d9b25c}
 </style></head><body>
 <header><h1>🧭 Master Dashboard</h1><a class="btn" href="https://hugoztian.github.io/investment-dashboard/">Investment hub</a><button class="btn" id="th" onclick="const l=document.documentElement.classList.toggle('light');localStorage.setItem('md-theme',l?'light':'dark');this.textContent=l?'☾ Dark':'☀ Light'">☀ Light</button><span class="tag" id="clock">Hugo Tian · USD · SGT</span></header>
-<div id="lastupd" style="margin:8px 16px 0;font-size:14px;font-weight:600">Last updated: <b>28 Nov 2026, 10:30 SGT</b> <span style="opacity:.6;font-weight:500">(Asia/Singapore)</span></div>
+<div id="lastupd" style="margin:8px 16px 0;font-size:14px;font-weight:600">Last updated: <b id="lu">29 Nov 2026, 15:00 SGT</b> <span style="opacity:.6;font-weight:500">(Asia/Singapore)</span> <span class="mut" id="lu2" style="font-weight:500"></span></div>
 <main>
 <nav class="tabs" role="tablist">
 <button type="button" class="on" id="tabOverview" onclick="showTab('overview')">Overview</button>
@@ -38,10 +40,11 @@ html.light .warn{color:#9a6a00;border-color:#d9b25c}html.light .ok{color:#127a45
 <div class="grid" id="grid"></div>
 <h2>Open issues</h2>
 <ul>
-<li><b>6 repos waiting on your Cloudflare import</b>: tsla-dashboard, lmnd-dashboard, spcx-dashboard (spcx-quote), nvda-dashboard (nvda-dashboard-quote), meta-dashboard, brkb-dashboard. Until then they use Micron's feed. Micron's allowlist includes BRK.B, so Berkshire's price is on that shared feed.</li>
+<li><b>7 own price workers not deployed</b> (Cloudflare returns error 1042): goog-dashboard, nvda-dashboard-quote, spcx-quote, tsla-dashboard, meta-dashboard, lmnd-dashboard, brkb-dashboard. Until they are imported, every price except Micron's own comes from Micron's shared feed (its allowlist includes BRK.B). The page re-checks each worker every 6 hours and switches over by itself once one goes live.</li>
+<li><b>Resilience</b>: if Micron's feed or a bot's data.js fails, each card keeps its last known values with an amber “last known” label instead of going blank. Data builds older than 48 hours get a “stale” label.</li>
 <li><b>Berkshire book value</b>: BV per B share on the card is 30 Jun 2026 10-Q equity ÷ Class B-equivalent shares from data.js (a reported figure). Live marked BV and P/E are not published in data.js, so those stay blank.</li>
 </ul>
-<p class="mut">Prices come from Micron's Cloudflare Worker (Robinhood 24h feed, falling back to Nasdaq) and refresh every 30s. KPIs are read live from each dashboard's data.js. "WS" = Wall Street/third-party and "Mgmt" = company guidance. "—" means no data is available. Scans run Mon–Sat, none on Sunday.</p>
+<p class="mut">Prices come from Micron's Cloudflare Worker (Robinhood 24h feed, falling back to Nasdaq) and refresh every 30s; the last good quote is kept in your browser. KPIs are read live from each dashboard's data.js. "WS" = Wall Street/third-party and "Mgmt" = company guidance. "—" means no data is available. Scans run Mon–Sat, none on Sunday.</p>
 </div>
 <div class="panel" id="panelWn">
 <section class="wn" id="wnSec"><h2>What’s new this week</h2><p class="mut" id="wnEmpty" style="display:none">No items yet from the eight company dashboards (or AI Datacenter).</p><div id="wn"></div></section>
@@ -50,7 +53,7 @@ html.light .warn{color:#9a6a00;border-color:#d9b25c}html.light .ok{color:#127a45
 <script>
 if(document.documentElement.classList.contains('light'))document.getElementById('th').textContent='☾ Dark';
 const MICRON='https://micron-dashboard.cashcache.workers.dev/api/quote';
-// id,name,symbol,url,live,own-worker,scan time SGT,data global
+// id,name,symbol,live,own-worker,scan time SGT,data global
 const C=[
 ["mu","Micron","MU",1,"micron-dashboard","8:40","MU_DATA"],
 ["goog","Alphabet","GOOG",1,"goog-dashboard","8:30","GOOG_DATA"],
@@ -70,52 +73,91 @@ function showTab(name){const ov=name==="overview";document.getElementById("panel
 const ACC={mu:"#7828D0",goog:"#1a73e8",nvda:"#76b900",spcx:"#005288",tsla:"#cc0000",meta:"#0064E0",lmnd:"#FF0083",brkb:"#2E3192","ai-datacenter":"#5B5CE6"};
 function renderWN(){const all=[];for(const c of [...C,...X])for(const i of (W[c[0]]||[]))all.push({c,i});all.sort((a,b)=>(parseDay(b.i.date)||0)-(parseDay(a.i.date)||0));const _n=Date.now(),_a=d=>{const t=parseDay(d);return isFinite(t)?(_n-t)/864e5:NaN};for(let k=all.length-1;k>=0;k--){const g=_a(all[k].i.date);if(g>7.5)all.splice(k,1)}const el=document.getElementById("wn");const empty=document.getElementById("wnEmpty");if(!all.length){el.innerHTML="";empty.style.display="";return}empty.style.display="none";el.innerHTML=all.slice(0,40).map(({c,i})=>{const id=c[0];const acc=ACC[id]||"#7c5cff";const dc=id==="ai-datacenter";const label=dc?esc(c[1]):`${esc(c[2])} · ${esc(c[1])}`;const _r=_a(i.date)<=2;const row=_r?"new48":"aged";const dstyle=_r?`color:${acc}`:"";return `<div class="wr ${row}" style="${_r?`color:${acc}`:''}"><span class="bdg" style="background:${acc}">${label}</span>${_r?`<span class="nb" style="background:${acc}">48h</span>`:""}<span class="d" style="${dstyle}">${esc(i.date||"")}</span> — ${i.url?`<a href="${esc(i.url)}" target="_blank" rel="noopener" style="${_r?`color:${acc}`:''}"><b>${esc(i.headline)}</b></a>`:`<b>${esc(i.headline)}</b>`}${i.detail?`<div class="mut wt">${esc(i.detail)}</div>`:""}</div>`}).join("")};
 const url=id=>`https://hugoztian.github.io/${id}-dashboard/`;
-function loadX(c){return new Promise(r=>{const before=new Set(Object.keys(window));const s=document.createElement('script');s.src=url(c[0])+'data.js?t='+Date.now();s.onload=()=>{let d=c[6].map(n=>window[n]).find(Boolean);if(!d){const k=Object.keys(window).find(k=>!before.has(k)&&window[k]&&typeof window[k]=='object');d=k&&window[k]}W[c[0]]=wnItems(d);r()};s.onerror=()=>r();document.head.appendChild(s)})}
+// ---- last-known cache (browser localStorage) so a failed feed never blanks the page
+const LS='md-cache-v2';let CACHE={q:{},k:{},x:{},own:{}};try{CACHE=Object.assign(CACHE,JSON.parse(localStorage.getItem(LS)||'{}'))}catch(e){}
+const saveCache=()=>{try{localStorage.setItem(LS,JSON.stringify(CACHE))}catch(e){}};
+const STALE=new Set();
+function addScript(src,ms=15000){return new Promise(r=>{const s=document.createElement('script');let done=false;const fin=ok=>{if(!done){done=true;r(ok)}};s.src=src;s.onload=()=>fin(true);s.onerror=()=>fin(false);setTimeout(()=>fin(false),ms);document.head.appendChild(s)})}
+async function loadX(c){const before=new Set(Object.keys(window));const ok=await addScript(url(c[0])+'data.js?t='+Date.now());let d=null;if(ok){d=c[6].map(n=>window[n]).find(Boolean);if(!d){const k=Object.keys(window).find(k=>!before.has(k)&&window[k]&&typeof window[k]=='object');d=k&&window[k]}}
+ let items=[];try{items=wnItems(d)}catch(e){}
+ if(d&&items.length){CACHE.x[c[0]]={wn:items,ts:Date.now()}}else if(CACHE.x[c[0]]){items=CACHE.x[c[0]].wn;STALE.add(c[1])}
+ W[c[0]]=items}
 const D='—',f=(x,d=2)=>x==null||isNaN(x)?D:(+x).toLocaleString('en-US',{maximumFractionDigits:d,minimumFractionDigits:d});
-const big=x=>x==null?D:x>=1e12?'$'+f(x/1e12)+'T':'$'+f(x/1e9,1)+'B';
+const big=x=>x==null||!isFinite(x)?D:x>=1e12?'$'+f(x/1e12)+'T':'$'+f(x/1e9,1)+'B';
 const sgt=t=>new Date(t).toLocaleString('en-GB',{timeZone:'Asia/Singapore',day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})+' SGT';
+const sgtY=t=>new Date(t).toLocaleString('en-GB',{timeZone:'Asia/Singapore',day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})+' SGT';
+const cut=(s,n=160)=>{s=String(s||'');return s.length>n?s.slice(0,n-1).replace(/\s+\S*$/,'')+'…':s};
+function parseBuilt(s){s=String(s||'');const m=s.match(/(\d{4}-\d{2}-\d{2})[T ](\d{2}:\d{2})/);const t=m?Date.parse(m[1]+'T'+m[2]+':00+08:00'):Date.parse(s.replace(/\s*SGT.*/,'')+' GMT+0800');return isFinite(t)?t:null}
 const S={};
-// KPI extraction per dashboard (from data.js); only fields the bots publish
-function kpi(id,d){const k={};if(!d)return k;try{
-if(id=='mu'){k.built=d.meta.built_sgt;const g=d.kpi.guide_eps;k.fpe=g?{v:null,eps:g*4,lab:'Fwd P/E (Mgmt, FQ1 guide ×4)'}:null;const ne=d.kpi.next_earn||{};k.earn=ne.company||ne.short||ne.third_party||d.kpi.next_earnings;}
-if(id=='goog'){k.built=d.lastUpdated||null;}if(id=='nvda'){const b=String(d.built||'');const iso=b.match(/^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2})/);k.built=iso?iso[1]+' '+iso[2]+' SGT':(b?b+' SGT':null);const p=(d.cons.periods||[]).find(x=>x.p=='0y');if(p)k.fpe={eps:p.eps,lab:'Fwd P/E (WS, FY27 cons. as of '+d.cons.as_of+')'};const n=d.cons.next_earnings;k.earn=n?n.date+' ('+n.status.split(':')[0]+')':null;}
-if(id=='spcx'){k.built=d.meta.built_sgt;k.shares=d.price.shares_m*1e6;k.earn=d.meta.next_earnings;k.extra='P/B '+d.price.pb+'x (WS, '+d.price.close_date+')';}
-if(id=='tsla'){k.built=d.meta.built_sgt;k.shares=d.price.shares_bn*1e9;k.ttm='Trailing P/E (WS) '+d.price.pe+' / fwd '+d.price.fpe+' @ '+d.price.close_date;k.earn=d.meta.next_earnings;}
-if(id=='meta'){k.built=d.built_sgt+' SGT';const g=(d.ov||[]).find(x=>/guide/i.test(x.k)&&/revenue/i.test(x.k));k.extra=g?g.k+' (Mgmt): '+g.v:null;}
-if(id=='lmnd'){k.built=d.meta.built_sgt;const s=d.fin.bs.series['Shares outstanding EOP (m)'];k.shares=s[s.length-1]*1e6;k.earn=d.meta.next_earnings+(d.meta.next_earnings_confirmed?' (confirmed)':'');}
-if(id=='brkb'){if(d.built_sgt)k.built=d.built_sgt+' SGT';const note=String((d.shares&&d.shares.note)||'');const mm=note.match(/×\s*([\d,]+)/);const mult=mm?+mm[1].replace(/,/g,''):NaN;if(d.shares&&d.shares.a_eq&&isFinite(mult)&&mult>0)k.shares=d.shares.a_eq*mult;const eq=d.bs&&d.bs.equity;if(eq!=null&&isFinite(+eq)&&k.shares){k.bvBqe=+eq*1e6/k.shares;k.qe=d.qe||'';}const cu=(d.comingUp||[]).find(x=>/results|earnings/i.test((x.event||x.headline||'')+' '+(x.detail||'')));if(cu){const label=cu.event||cu.headline||'Results';const un=/unconfirm|TBA|third-party/i.test([cu.date,cu.detail,label].join(' '));k.earn=label+(un?' (unconfirmed)':'');}}
-}catch(e){}return k}
-function load(c){return new Promise(r=>{if(!c[6]||!c[3])return r();const before=new Set(Object.keys(window));const s=document.createElement('script');s.src=url(c[0])+'data.js?t='+Date.now();s.onload=()=>{let d=window[c[6]];if(!d){const k=Object.keys(window).find(k=>!before.has(k)&&window[k]&&typeof window[k]=='object');d=k&&window[k]}c._d=d||null;r()};s.onerror=()=>{c._d=null;r()};document.head.appendChild(s)})}
+// KPI extraction per dashboard (from data.js); only fields the bots publish. Each field is guarded so one bad field never drops the rest.
+function kpi(id,d){const k={};if(!d)return k;const T=fn=>{try{fn()}catch(e){}};
+if(id=='mu'){T(()=>k.built=d.meta.built_sgt);T(()=>{const g=d.kpi.guide_eps;k.fpe=g?{eps:g*4,lab:'Fwd P/E (Mgmt, FQ1 guide ×4)'}:null});T(()=>{const ne=d.kpi.next_earn||{};k.earn=ne.company||ne.short||ne.third_party||d.kpi.next_earnings});T(()=>{const so=d.ins.board.so;if(so.shares){k.shares=so.shares;k.shNote='10-K shares as of '+so.as_of}});T(()=>{const v=d.video.items[0];if(v)k.video={t:v.title,u:'https://www.youtube.com/watch?v='+v.id,d:v.date,ch:v.channel}})}
+if(id=='goog'){T(()=>k.built=d.lastUpdated||null);T(()=>{const n=(d.comingUp||[]).find(x=>/results|earnings/i.test(x.headline||''));if(n)k.earn=n.date+' · '+n.headline})}
+if(id=='nvda'){T(()=>{const b=String(d.built||'');const iso=b.match(/^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2})/);k.built=iso?iso[1]+' '+iso[2]+' SGT':(b?b+' SGT':null)});T(()=>{const p=(d.cons.periods||[]).find(x=>x.p=='0y');if(p)k.fpe={eps:p.eps,lab:'Fwd P/E (WS, FY27 cons. as of '+d.cons.as_of+')'}});T(()=>{const n=d.cons.next_earnings;k.earn=n?n.date+' ('+n.status.split(':')[0]+')':null});T(()=>{if(d.so){k.shares=+d.so;k.shNote='shares as of '+d.so_date}})}
+if(id=='spcx'){T(()=>k.built=d.meta.built_sgt);T(()=>k.shares=d.price.shares_m*1e6);T(()=>k.earn=d.meta.next_earnings);T(()=>k.extra='P/B '+d.price.pb+'x (WS, '+d.price.close_date+')')}
+if(id=='tsla'){T(()=>k.built=d.meta.built_sgt);T(()=>k.shares=d.price.shares_bn*1e9);T(()=>k.ttm='Trailing P/E (WS) '+d.price.pe+' / fwd '+d.price.fpe+' @ '+d.price.close_date);T(()=>k.earn=d.meta.next_earnings);T(()=>{const v=d.videos.rows[0];if(v)k.video={t:v[2],u:v[3],d:v[0],ch:v[1]}})}
+if(id=='meta'){T(()=>k.built=d.built_sgt+' SGT');T(()=>{const g=(d.ov||[]).find(x=>/guide/i.test(x.k)&&/revenue/i.test(x.k));k.extra=g?g.k+' (Mgmt): '+g.v:null});T(()=>{const r=d.fs.is.find(r=>/Diluted shares/.test(r[0]));const v=r.slice(1).filter(x=>x!=null);if(v.length){k.shares=v[v.length-1];k.shNote='diluted shares, latest quarter'}});T(()=>{const n=(d.coming||[]).find(x=>/results|earnings/i.test(x.ev||''));if(n)k.earn=cut(n.date+' · '+n.ev,90)})}
+if(id=='lmnd'){T(()=>k.built=d.meta.built_sgt);T(()=>{const s=d.fin.bs.series['Shares outstanding EOP (m)'];k.shares=s[s.length-1]*1e6});T(()=>k.earn=d.meta.next_earnings+(d.meta.next_earnings_confirmed?' (confirmed)':' (unconfirmed)'))}
+if(id=='brkb'){T(()=>{if(d.built_sgt)k.built=d.built_sgt+' SGT'});T(()=>{const note=String((d.shares&&d.shares.note)||'');const mm=note.match(/×\s*([\d,]+)/);const mult=mm?+mm[1].replace(/,/g,''):NaN;if(d.shares&&d.shares.a_eq&&isFinite(mult)&&mult>0)k.shares=d.shares.a_eq*mult;const eq=d.bs&&d.bs.equity;if(eq!=null&&isFinite(+eq)&&k.shares){k.bvBqe=+eq*1e6/k.shares;k.qe=d.qe||''}});T(()=>{const cu=(d.comingUp||[]).find(x=>/results|earnings/i.test((x.event||x.headline||'')+' '+(x.detail||'')));if(cu){const label=cu.event||cu.headline||'Results';const un=/unconfirm|TBA|third-party/i.test([cu.date,cu.detail,label].join(' '));k.earn=label+(un?' (unconfirmed)':'')}});T(()=>{const v=d.youtube[0];if(v)k.video={t:v[1],u:v[3],d:v[0],ch:v[2]}})}
+return k}
+async function load(c){if(!c[6]||!c[3])return;const before=new Set(Object.keys(window));const ok=await addScript(url(c[0])+'data.js?t='+Date.now());let d=null;if(ok){d=window[c[6]];if(!d){const k=Object.keys(window).find(k=>!before.has(k)&&window[k]&&typeof window[k]=='object');d=k&&window[k]}}
+ S[c[0]]=S[c[0]]||{};let k={},wn=[];try{k=kpi(c[0],d)}catch(e){}try{wn=wnItems(d)}catch(e){}
+ if(d&&Object.keys(k).length){CACHE.k[c[0]]={k,wn,ts:Date.now()};S[c[0]].dStale=null}
+ else if(CACHE.k[c[0]]){k=CACHE.k[c[0]].k;wn=CACHE.k[c[0]].wn||[];S[c[0]].dStale=CACHE.k[c[0]].ts}
+ else S[c[0]].dStale=-1;
+ S[c[0]].k=k;W[c[0]]=wn}
 async function quoteJson(u){try{const r=await fetch(u,{cache:'no-store',signal:AbortSignal.timeout(8000)});if(!r.ok)return null;const j=await r.json();return j&&j.ok&&j.main&&j.main.price!=null?j:null}catch(e){return null}}
-async function own(c){try{const r=await fetch(`https://${c[4]}.cashcache.workers.dev/api/quote?symbol=${encodeURIComponent(c[2])}&t=${Date.now()}`,{cache:'no-store',signal:AbortSignal.timeout(8000)});if(!r.ok)return false;const j=await r.json();return !!(j&&j.ok&&j.main&&j.main.price!=null)}catch(e){return false}}
-async function quote(c){const sym=encodeURIComponent(c[2]);if(c[0]!=='mu'&&c[4]){const ownQ=await quoteJson(`https://${c[4]}.cashcache.workers.dev/api/quote?symbol=${sym}&t=${Date.now()}`);if(ownQ)return ownQ}return quoteJson(MICRON+'?symbol='+sym+'&t='+Date.now())}
-function render(){
- const g=document.getElementById('grid');g.innerHTML='';let ok=0,fb=0;
- for(const c of C){const s=S[c[0]]||{},q=s.q,k=s.k||{};const m=q&&q.main,rg=q&&q.regular;
+// Own workers: probe at most once every 6h per bot (they are not deployed yet), so the console is not flooded every 30s
+const OWN_RECHECK=6*3600e3;
+async function ownQuote(c){const o=CACHE.own[c[0]];if(o&&!o.ok&&Date.now()-o.ts<OWN_RECHECK)return null;const j=await quoteJson(`https://${c[4]}.cashcache.workers.dev/api/quote?symbol=${encodeURIComponent(c[2])}&t=${Date.now()}`);CACHE.own[c[0]]={ok:!!j,ts:Date.now()};return j}
+async function quote(c){const s=S[c[0]]=S[c[0]]||{};let j=null,src='micron';
+ if(c[0]!=='mu'&&c[4]){j=await ownQuote(c);if(j)src='own'}
+ if(!j)j=await quoteJson(MICRON+'?symbol='+encodeURIComponent(c[2])+'&t='+Date.now());
+ if(j){s.q=j;s.src=src;s.qStale=null;CACHE.q[c[0]]={j,src,ts:Date.now()}}
+ else if(CACHE.q[c[0]]){s.q=CACHE.q[c[0]].j;s.src=CACHE.q[c[0]].src;s.qStale=CACHE.q[c[0]].ts}
+ else{s.q=null;s.qStale=-1}}
+function card(c){const s=S[c[0]]||{},q=s.q,k=s.k||{};const m=q&&q.main,rg=q&&q.regular;
   const price=m?m.price:null,dc=rg?rg.change:null,dp=rg?rg.pct:null;
-  let feed;if(c[0]=='mu'||s.own){feed='<span class="pill ok">Own worker live</span>';ok++}else if(!c[3]){feed='<span class="pill bad">Not published</span>'}else if(q){feed='<span class="pill warn">Micron fallback · Cloudflare import pending</span>';fb++}else feed='<span class="pill bad">No feed</span>';
+  let feed;
+  if(s.qStale>0)feed=`<span class="pill warn">${c[0]=='mu'?'Micron feed':'Price feed'} down · last known ${sgt(s.qStale)}</span>`;else if(s.qStale==-1)feed='<span class="pill bad">Price feed down · no saved quote yet</span>';
+  else if(s.src=='own'||c[0]=='mu')feed='<span class="pill ok">Own worker live</span>';
+  else if(q)feed='<span class="pill warn">Micron fallback · own worker not deployed</span>';
+  else feed='<span class="pill bad">No feed</span>';
   const mc=k.shares&&price?big(k.shares*price):D;
   const fpe=k.fpe&&price&&k.fpe.eps?`${k.fpe.lab}: ${f(price/k.fpe.eps,1)}x`:null;
   const day=new Date().toLocaleDateString('en-US',{timeZone:'Asia/Singapore',weekday:'short'});
   const scan=!c[5]||c[5]=='pending'?'Pending':(day=='Sun'?'No scan Sun':`Mon–Sat ${c[5]} SGT`);
   const bv=k.bvBqe!=null?('$'+f(k.bvBqe)+(k.qe?' · 10-Q '+esc(k.qe):'')+(price!=null?' · P/B '+f(price/k.bvBqe,2)+'x on that book':'')):D;
   const wn=wnRecent(W[c[0]]).slice(0,2);
-  g.insertAdjacentHTML('beforeend',`<div class="card"><div class="top"><span class="nm">${c[1]}</span><span class="tk">${c[2]}</span><a class="btn" href="${url(c[0])}" target="_blank" rel="noopener">Open ↗</a></div>
-  <div class="px">${price!=null?'$'+f(price):D}</div>
+  const bt=parseBuilt(k.built);const oldBuild=bt&&Date.now()-bt>48*3600e3;
+  const dTag=s.dStale>0?`<span class="stale">data.js failed · last known ${sgt(s.dStale)}</span>`:s.dStale==-1?'<span class="stale">data.js failed</span>':oldBuild?'<span class="stale">stale</span>':'';
+  const vid=k.video?`<a href="${esc(k.video.u)}" target="_blank" rel="noopener">${esc(cut(k.video.t,80))}</a><br><span class="mut">${esc(k.video.ch||'')} · ${esc(k.video.d||'')}</span>`:D;
+  return `<div class="card"><div class="top"><span class="nm">${c[1]}</span><span class="tk">${c[2]}</span><a class="btn" href="${url(c[0])}" target="_blank" rel="noopener">Open ↗</a></div>
+  <div class="px">${price!=null?'$'+f(price):D}${s.qStale>0&&price!=null?'<span class="stale">last known</span>':''}</div>
   <div class="${dc>0?'up':dc<0?'dn':'mut'}">${dc!=null?(dc>0?'+':'')+f(dc)+' ('+(dp>0?'+':'')+f(dp)+'%) day':D}</div>
-  <div class="mut">${m?`${m.label} · ${m.time_et}`+(m.label!='Regular'&&m.pct!=null?` · ext ${m.pct>0?'+':''}${f(m.pct)}%`:''):''}</div>
+  <div class="mut">${m?`${esc(m.label)} · ${esc(m.time_et)}`+(m.label!='Regular'&&m.pct!=null?` · ext ${m.pct>0?'+':''}${f(m.pct)}%`:''):''}</div>
   <table><tr><td>Live feed</td><td>${feed}</td></tr>
-  <tr><td>Market cap</td><td>${mc}</td></tr>
-  <tr><td>P/E</td><td>${[k.ttm,fpe].filter(Boolean).join('<br>')||D}</td></tr>
-  ${k.extra?`<tr><td>Note</td><td>${k.extra}</td></tr>`:''}
+  <tr><td>Market cap</td><td>${mc}${mc!=D&&k.shNote?`<br><span class="mut">${esc(k.shNote)}</span>`:''}</td></tr>
+  <tr><td>P/E</td><td>${[k.ttm,fpe].filter(Boolean).map(esc).join('<br>')||D}</td></tr>
+  ${k.extra?`<tr><td>Note</td><td>${esc(k.extra)}</td></tr>`:''}
   ${c[0]=='brkb'?`<tr><td>BVPS (B)</td><td>${bv}</td></tr>`:''}
-  <tr><td>Next earnings</td><td>${k.earn||D}</td></tr>
+  <tr><td>Next earnings</td><td>${esc(k.earn)||D}</td></tr>
   <tr><td>Scan schedule</td><td>${scan}</td></tr>
-  <tr><td>Last data build</td><td>${k.built||D}</td></tr>
-  ${wn.length?`<tr><td>What’s new</td><td>${wn.map(i=>esc(i.headline)).join('<br>')}</td></tr>`:''}
-  <tr><td>YouTube / video</td><td>${D}</td></tr></table></div>`)}
- document.getElementById('sum').innerHTML=`<div>Dashboards live: <b>${C.filter(c=>c[3]).length}/8</b></div><div>Own feed: <b>${ok}</b></div><div>On Micron fallback: <b>${fb}</b></div><div>Updated ${sgt(Date.now())}</div>`;
+  <tr><td>Last data build</td><td>${esc(k.built)||D}${dTag}</td></tr>
+  ${wn.length?`<tr><td>What’s new</td><td>${wn.map(i=>esc(cut(i.headline))).join('<br>')}</td></tr>`:''}
+  <tr><td>YouTube / video</td><td>${vid}</td></tr></table></div>`}
+function render(){
+ const g=document.getElementById('grid');let html='',ok=0,fb=0,down=0,latest=0;
+ for(const c of C){const s=S[c[0]]||{};try{html+=card(c)}catch(e){html+=`<div class="card"><div class="top"><span class="nm">${c[1]}</span><span class="tk">${c[2]}</span><a class="btn" href="${url(c[0])}" target="_blank" rel="noopener">Open ↗</a></div><p class="mut">This card could not be drawn (${esc(e.message)}). Open the dashboard directly.</p></div>`}
+  if(s.qStale)down++;else if(s.src=='own'||(c[0]=='mu'&&s.q))ok++;else if(s.q)fb++;
+  const bt=parseBuilt((s.k||{}).built);if(bt&&bt>latest)latest=bt}
+ g.innerHTML=html;
+ const now=Date.now();
+ document.getElementById('sum').innerHTML=`<div>Dashboards live: <b>${C.filter(c=>c[3]).length}/8</b></div><div>Own feed: <b>${ok}</b></div><div>On Micron fallback: <b>${fb}</b></div>${down?`<div>Feed down (last known shown): <b>${down}</b></div>`:''}<div>Prices checked ${sgt(now)}</div>`;
+ document.getElementById('lu').textContent=sgtY(now);
+ document.getElementById('lu2').textContent=(latest?'· latest bot data build '+sgt(latest):'')+(STALE.size?' · What’s new from cache for '+[...STALE].join(', '):'');
 }
-async function tick(){await Promise.all(C.map(async c=>{S[c[0]]=S[c[0]]||{};S[c[0]].q=await quote(c);if(c[0]!='mu'&&c[3])S[c[0]].own=await own(c)}));render()}
-(async()=>{await Promise.all([...C.map(load),...X.map(loadX)]);for(const c of C){const d=c._d||(c[6]&&window[c[6]]);S[c[0]]={k:kpi(c[0],d)};W[c[0]]=wnItems(d)}renderWN();render();if(/whats-new/i.test(location.hash))showTab('wn');tick();setInterval(tick,30000)})();
+let busy=false;
+async function tick(){if(busy)return;busy=true;try{await Promise.all(C.map(quote));saveCache();render()}catch(e){console.warn('tick',e)}finally{busy=false}}
+(async()=>{await Promise.all([...C.map(load),...X.map(loadX)]);saveCache();try{renderWN()}catch(e){console.warn('whats-new',e)}render();if(/whats-new/i.test(location.hash))showTab('wn');tick();setInterval(tick,30000)})();
 </script></body></html>

@@ -1,3 +1,9 @@
+# Changelog — 2026-11-29
+- **Resilience**: every card now keeps its last known price and KPIs (saved in the browser) when Micron's shared feed or a bot's data.js fails, with an amber “last known” / “data.js failed” label instead of blanks. data.js loads time out after 15s. Each KPI field and each card is guarded, so one bad field or card no longer breaks the rest of the page.
+- **Own price workers**: all 7 non-Micron workers return Cloudflare error 1042 (not deployed). The page used to call each one twice every 30s (14 CORS errors per refresh). It now probes each worker at most once every 6 hours and switches by itself once one goes live. Open issues updated (Alphabet was missing from the list).
+- **Last updated** at the top is now live in SGT (page refresh time plus latest bot data build) instead of the hardcoded 28 Nov 10:30. Duplicate “Updated” chip renamed “Prices checked”.
+- Market cap now shown for Micron (10-K shares), Nvidia (shares outstanding) and Meta (diluted shares). YouTube / video row filled from Micron, Tesla and Berkshire data.js. Long What's new teasers trimmed to about 160 characters. Table labels no longer wrap. Builds older than 48 hours get a “stale” label.
+
 # Changelog — 2026-11-28
 - Refresh of the live sibling data.js mappings (page still loads each dashboard’s data.js at runtime). Last updated at the top of page one is **28 Nov 2026, 10:30 SGT**.
 - What’s new date parser now accepts both ISO (`2026-11-28`) and `28 Nov 2026` dates, and sorts by parsed day. The old first-10-characters parse treated Tesla’s dates as year 202 and dropped all TSLA items from the 7-day feed and 48h highlight.
