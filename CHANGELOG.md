@@ -1,3 +1,9 @@
+# Changelog — 2026-11-30
+- Refresh against 30 Nov 2026 sibling data.js (all ten supervised dashboards published today, including Lemonade tip 7b2470d at 07:48 SGT). Last-updated fallback at the top of Overview is 30 Nov 2026, 13:26 SGT; the live stamp is still the page refresh time in SGT plus the latest bot data build. Builds older than 48 hours stay marked stale.
+- **Coming up** now sits beside What’s new on the same tab, soonest first, with the next 48 hours highlighted. Items are merged from each bot’s comingUp / coming / upcoming lists, plus next-earnings fallbacks for Micron and Nvidia (SpaceX has no upcoming date after its already-reported Q3). Fuzzy dates such as “Rest of 2026” or “2027 Q1” are kept and sorted; clearly past items are dropped.
+- What’s new now shows the full last-7-days window (the old 40-item cap was hiding most of the week; today that is 408 items, 41 in the last 48 hours). Neocloud Credit news is included, with details trimmed to about 220 characters. Header links added for AI Datacenter and Neocloud Credit.
+- Card KPI mappings still work on today’s data.js. Alphabet has no next-earnings date in comingUp, so that line stays blank. SpaceX CapEx is unchanged (held).
+
 # Changelog — 2026-11-29
 - **Resilience**: every card now keeps its last known price and KPIs (saved in the browser) when Micron's shared feed or a bot's data.js fails, with an amber “last known” / “data.js failed” label instead of blanks. data.js loads time out after 15s. Each KPI field and each card is guarded, so one bad field or card no longer breaks the rest of the page.
 - **Own price workers**: all 7 non-Micron workers return Cloudflare error 1042 (not deployed). The page used to call each one twice every 30s (14 CORS errors per refresh). It now probes each worker at most once every 6 hours and switches by itself once one goes live. Open issues updated (Alphabet was missing from the list).
