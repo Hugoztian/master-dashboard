@@ -1,3 +1,7 @@
+# Changelog — 2026-12-01 (positioning chart)
+- **Hedge-fund net exposure · public proxy** card added to the Overview tab, below the company cards. Modelled on the GS Prime Book "Fundamental L/S Net Leverage (Beta Adjusted)" chart that Bill Ackman quoted. Clearly labelled "Public proxy, not Goldman Prime Book data". Two switchable series: HF beta proxy (63-day beta to SPY of HDG/QAI/FTLS, daily) and CFTC leveraged funds net in S&P 500 + Nasdaq-100 e-minis (weekly). Includes 6M/1Y/2Y/All range buttons, hover values, the 2022 and 2025 lows and the 2026 high annotated, and the current value circled in red. A fixed note gives the quoted GS screenshot figures (~48% now, ~49% lows, ~84% peak); these are not live data.
+- New `scripts/refresh_positioning.py` writes `positioning-data.js`; run it in the daily refresh (see README). Tab count still 2 of a 6 maximum.
+
 # Changelog — 2026-12-01
 - Daily refresh: all ten supervised data.js feeds return 200 and load at runtime (MU, NVDA, LMND rebuilt today 07:4x SGT). Fallback last-updated stamp set to 1 Dec 2026, 08:10 SGT. Layout, 6-tab limit, stale marking and SpaceX CapEx hold unchanged.
 

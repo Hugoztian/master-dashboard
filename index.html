@@ -27,6 +27,10 @@ html.light .warn{color:#9a6a00;border-color:#d9b25c}html.light .ok{color:#127a45
 .wn{border:1px solid var(--bd);border-radius:12px;padding:12px 16px;margin:0}.wn h2{margin:0 0 8px}.wr{padding:8px 0;border-top:1px solid rgba(128,128,128,.2);font-size:14px;line-height:1.45}.wr:first-child{border-top:0}.wr.aged{opacity:.62;color:var(--mut)}.wr.new48{font-weight:600}.wr.new48 a{font-weight:600}.wr .d{display:inline-block;min-width:92px;color:var(--mut);font-variant-numeric:tabular-nums;margin-right:4px}.wr.new48 .d{font-weight:700}.nb{display:inline-block;color:#fff;font-size:11px;border-radius:8px;padding:0 6px;margin-right:6px;font-weight:700;letter-spacing:.02em;vertical-align:1px}.bdg{display:inline-block;font-weight:700;padding:1px 8px;border-radius:999px;color:#fff;margin-right:6px;font-size:.85em}.wt{font-size:.85em;margin-top:6px}.wn-wrap{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(280px,.85fr);gap:16px;align-items:start}@media(max-width:900px){.wn-wrap{grid-template-columns:1fr}}.wn h2 .cnt{font-weight:500;color:var(--mut);font-size:12px;margin-left:8px}.sk{display:inline-block;font-size:10px;padding:0 6px;border-radius:99px;border:1px solid var(--bd);color:var(--mut);margin-right:6px;font-weight:650}
 td:first-child{white-space:nowrap;padding-right:12px;color:var(--mut)}td:last-child{overflow-wrap:anywhere}
 .stale{display:inline-block;font-size:11px;padding:1px 7px;border-radius:99px;border:1px solid #6b5a2e;color:#ffc857;margin-left:6px;vertical-align:1px}html.light .stale{color:#9a6a00;border-color:#d9b25c}
+.hfp-ctl{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;margin-bottom:8px}.hfp-g{display:inline-flex;gap:4px;flex-wrap:wrap}.hfp-g button{background:none;color:var(--mut);border:1px solid var(--bd);border-radius:7px;padding:4px 9px;font-size:12px;cursor:pointer}.hfp-g button.on{color:var(--tx);border-color:var(--a);font-weight:650}
+.hfp-box{background:#0b1220;border:1px solid #1d2a44;border-radius:10px;padding:10px 6px 4px}html.light .hfp-box{background:#f7f9fd;border-color:#d8dce3}.hfp-ttl{text-align:center;font-size:14px;font-weight:600;color:#dfe6f3;margin-bottom:2px}html.light .hfp-ttl{color:#14161b}
+.hfp-tip{position:absolute;pointer-events:none;background:rgba(10,16,30,.92);color:#fff;border:1px solid #2b3a5c;border-radius:6px;padding:3px 7px;font-size:12px;white-space:nowrap;display:none}
+.hfp-ref{margin-top:10px;font-size:12.5px;line-height:1.5;border-left:3px solid #ffc857;padding:6px 10px;background:rgba(255,200,87,.07);border-radius:4px}
 </style></head><body>
 <header><h1>🧭 Master Dashboard</h1><a class="btn" href="https://hugoztian.github.io/investment-dashboard/">Investment hub</a><a class="btn" href="https://hugoztian.github.io/ai-datacenter-dashboard/" target="_blank" rel="noopener">AI Datacenter</a><a class="btn" href="https://hugoztian.github.io/neocloud-credit-dashboard/" target="_blank" rel="noopener">Neocloud Credit</a><button class="btn" id="th" onclick="const l=document.documentElement.classList.toggle('light');localStorage.setItem('md-theme',l?'light':'dark');this.textContent=l?'☾ Dark':'☀ Light'">☀ Light</button><span class="tag" id="clock">Hugo Tian · USD · SGT</span></header>
 <div id="lastupd" style="margin:8px 16px 0;font-size:14px;font-weight:600">Last updated: <b id="lu">1 Dec 2026, 08:10 SGT</b> <span style="opacity:.6;font-weight:500">(Asia/Singapore)</span> <span class="mut" id="lu2" style="font-weight:500"></span></div>
@@ -38,6 +42,14 @@ td:first-child{white-space:nowrap;padding-right:12px;color:var(--mut)}td:last-ch
 <div class="panel on" id="panelOverview">
 <div class="sum" id="sum"></div>
 <div class="grid" id="grid"></div>
+<section class="card hfp" id="hfpSec" style="margin-top:16px">
+<div class="top" style="flex-wrap:wrap"><span class="nm">Hedge-fund net exposure · public proxy</span><span class="pill warn" id="hfpLbl">Public proxy, not Goldman Prime Book data</span></div>
+<p class="mut" style="margin:6px 0 8px">Modelled on GS Prime Book “Fundamental L/S Net Leverage (Beta Adjusted)”. That series is proprietary, so this chart uses public data instead.</p>
+<div class="hfp-ctl"><span class="hfp-g" id="hfpSer"><button type="button" data-s="beta" class="on">HF beta proxy</button><button type="button" data-s="cftc">CFTC leveraged funds net</button></span><span class="hfp-g" id="hfpRng"><button type="button" data-r="6">6M</button><button type="button" data-r="12">1Y</button><button type="button" data-r="24">2Y</button><button type="button" data-r="0" class="on">All</button></span></div>
+<div class="hfp-box"><div class="hfp-ttl" id="hfpTtl"></div><div id="hfpChart" style="position:relative"><p class="mut" style="padding:40px 12px">Loading positioning data…</p></div></div>
+<p class="mut" id="hfpSrc" style="margin:8px 0 0"></p>
+<div class="hfp-ref"><b>Reference (quoted screenshot figure, not live data):</b> Goldman Sachs Prime Book, Fundamental L/S net leverage (beta adjusted) is about <b>48%</b> of fund equity in late Nov 2026, against lows of about <b>49%</b> in late 2022 and spring 2025 and a peak of about <b>84%</b> in mid-2026. Source: chart posted by <a href="https://x.com/TheRonnieVShow" target="_blank" rel="noopener">@TheRonnieVShow</a> on 29 Nov 2026 and quoted by <a href="https://x.com/BillAckman" target="_blank" rel="noopener">@BillAckman</a>, 29–30 Nov 2026. These numbers are read off the screenshot and are not updated.</div>
+</section>
 <h2>Open issues</h2>
 <ul>
 <li><b>7 own price workers not deployed</b> (Cloudflare returns error 1042): goog-dashboard, nvda-dashboard-quote, spcx-quote, tsla-dashboard, meta-dashboard, lmnd-dashboard, brkb-dashboard. Until they are imported, every price except Micron's own comes from Micron's shared feed (its allowlist includes BRK.B). The page re-checks each worker every 6 hours and switches over by itself once one goes live.</li>
@@ -168,4 +180,61 @@ function render(){
 let busy=false;
 async function tick(){if(busy)return;busy=true;try{await Promise.all(C.map(quote));saveCache();render()}catch(e){console.warn('tick',e)}finally{busy=false}}
 (async()=>{await Promise.all([...C.map(load),...X.map(loadX)]);saveCache();try{renderWN()}catch(e){console.warn('whats-new',e)}render();if(/whats-new/i.test(location.hash))showTab('wn');tick();setInterval(tick,30000)})();
-</script></body></html>
+</script>
+<script>
+/* Hedge-fund positioning proxy chart (data: positioning-data.js, refreshed by scripts/refresh_positioning.py) */
+(function(){
+const META={
+ beta:{title:"Hedge-fund beta proxy: 63-day beta to S&P 500 (%)",unit:"%",y:"% beta-adjusted exposure",
+  src:'Source: 63-trading-day rolling beta to SPY of an equal-weight basket of public hedge-fund trackers: <a href="https://www.proshares.com/our-etfs/strategic/hdg" target="_blank" rel="noopener">HDG</a> (HFRI composite replication), <a href="https://www.newyorklifeinvestments.com/etf/nyli-hedge-multi-strategy-tracker-etf-qai" target="_blank" rel="noopener">QAI</a> (multi-strategy tracker) and <a href="https://www.ftportfolios.com/Retail/Etf/EtfSummary.aspx?Ticker=FTLS" target="_blank" rel="noopener">FTLS</a> (long/short equity). Daily adjusted closes from <a href="https://finance.yahoo.com/quote/HDG/" target="_blank" rel="noopener">Yahoo Finance</a>. Updated daily.',
+  ann:[["2022","min"],["2025","min"],["2026","max"]]},
+ cftc:{title:"CFTC leveraged funds net: S&P 500 + Nasdaq-100 e-minis (% of open interest)",unit:"%",y:"% of open interest (notional)",
+  src:'Source: <a href="https://publicreporting.cftc.gov/Commitment-of-Traders/TFF-Futures-Only/gpe5-46if" target="_blank" rel="noopener">CFTC Traders in Financial Futures</a> (futures only), Leveraged Funds long minus short in E-mini S&P 500 and E-mini Nasdaq-100, notional-weighted. Tuesday positions, published each Friday. Structurally net short because hedge funds run the cash-futures basis trade, so read the trend, not the level.',
+  ann:[["2022","min"],["2025","min"],["2026","max"]]}};
+let ser="beta",rng=0;
+const $=id=>document.getElementById(id);
+const MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const fd=s=>{const[y,m,d]=s.split("-");return +d+" "+MON[+m-1]+" "+y};
+const T=s=>Date.parse(s+"T00:00:00Z");
+function draw(){
+ const D=window.HF_POS,box=$("hfpChart");if(!D||!D[ser]){box.innerHTML='<p class="mut" style="padding:40px 12px">Positioning data is not available right now.</p>';return}
+ const M=META[ser];let rows=D[ser].rows;const last=rows[rows.length-1];
+ if(rng){const c=new Date(T(last[0]));c.setUTCMonth(c.getUTCMonth()-rng);const cs=c.toISOString().slice(0,10);rows=rows.filter(r=>r[0]>=cs)}
+ $("hfpTtl").textContent=M.title;
+ $("hfpSrc").innerHTML=M.src+` Latest point: ${fd(last[0])}. Data file built ${esc2(D.built||"")}.`+(D.warnings&&D.warnings.length?` <span class="stale">${esc2(D.warnings.join("; "))}</span>`:"");
+ const W=Math.max(300,box.clientWidth||600),H=W<520?260:330,L=40,R=W<520?14:24,Tp=14,B=34;
+ const xs=rows.map(r=>T(r[0])),vs=rows.map(r=>r[1]);
+ let lo=Math.min(...vs),hi=Math.max(...vs);const pad=(hi-lo)*.12||2;lo-=pad;hi+=pad;
+ const step=[1,2,5,10,20,25,50].find(s=>(hi-lo)/s<=7)||100;const y0=Math.ceil(lo/step)*step;
+ const X=t=>L+(t-xs[0])/(xs[xs.length-1]-xs[0]||1)*(W-L-R),Y=v=>Tp+(hi-v)/(hi-lo)*(H-Tp-B);
+ const light=document.documentElement.classList.contains("light");
+ const gc=light?"#e3e7ee":"#1c2740",tc=light?"#5b6272":"#9fb0cc",lc=light?"#1f5fd1":"#2f8cff";
+ let g="";for(let v=y0;v<=hi;v+=step){g+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="${gc}"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end" font-size="11" fill="${tc}">${v}</text>`}
+ // x ticks: years (bold) + quarters
+ const a=new Date(xs[0]),z=new Date(xs[xs.length-1]);let xt="";
+ for(let y=a.getUTCFullYear();y<=z.getUTCFullYear()+1;y++)for(let m=0;m<12;m+=(rng&&rng<=12?1:(W<520?6:3))){const t=Date.UTC(y,m,1);if(t<xs[0]||t>xs[xs.length-1])continue;const x=X(t);xt+=`<line x1="${x}" x2="${x}" y1="${H-B}" y2="${H-B+4}" stroke="${tc}"/><text x="${x}" y="${H-B+16}" text-anchor="middle" font-size="10.5" fill="${tc}">${MON[m]}</text>`;if(m===0)xt+=`<text x="${x}" y="${H-B+29}" text-anchor="middle" font-size="11" font-weight="700" fill="${tc}">${y}</text>`}
+ const path=rows.map((r,i)=>(i?"L":"M")+X(xs[i]).toFixed(1)+","+Y(r[1]).toFixed(1)).join("");
+ // annotations
+ let an="";const seen=new Set();
+ const mark=(r,col,lab,big)=>{if(!r)return;const k=r[0];if(seen.has(k))return;seen.add(k);const x=X(T(r[0])),y=Y(r[1]);const up=lab.startsWith("▲");const ty=up?y-14:y+(big?-18:-12);const anchor=x>W-80?"end":(x<L+40?"start":"middle");
+  an+=`<circle cx="${x}" cy="${y}" r="${big?9:6}" fill="none" stroke="${col}" stroke-width="${big?2.4:1.8}"/><text x="${x+(anchor=="end"?-12:anchor=="start"?12:0)}" y="${big?(y>Tp+(H-Tp-B)*.6?y-16:y+27):(up?y-11:y+19)}" text-anchor="${anchor}" font-size="${big?13:11.5}" font-weight="${big?700:600}" fill="${col}" stroke="${light?"#f7f9fd":"#0b1220"}" stroke-width="4" paint-order="stroke">${lab.replace("▲","")}</text>`};
+ for(const[yr,kind]of M.ann){const sub=rows.filter(r=>r[0].startsWith(yr));if(!sub.length)continue;const r=sub.reduce((p,c)=>kind=="min"?(c[1]<p[1]?c:p):(c[1]>p[1]?c:p));if(r[0]===last[0])continue;mark(r,light?"#333":"#fff",(kind=="max"?"▲":"")+r[1].toFixed(1)+"% ("+MON[+r[0].slice(5,7)-1]+" "+yr.slice(2)+")",false)}
+ if(rows.length&&rows[rows.length-1][0]===last[0])mark(last,"#ff4d4d",last[1].toFixed(1)+"% now ("+fd(last[0]).replace(/ \d{4}$/,"")+")",true);
+ box.innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" role="img" aria-label="${M.title}"><text transform="translate(11 ${(H-B)/2+Tp}) rotate(-90)" text-anchor="middle" font-size="10.5" fill="${tc}">${M.y}</text>${g}${xt}<path d="${path}" fill="none" stroke="${lc}" stroke-width="1.7" stroke-linejoin="round"/>${an}<line id="hfpX" y1="${Tp}" y2="${H-B}" stroke="${tc}" stroke-dasharray="3 3" style="display:none"/><circle id="hfpDot" r="3.5" fill="${lc}" style="display:none"/><rect x="${L}" y="${Tp}" width="${W-L-R}" height="${H-Tp-B}" fill="transparent" id="hfpHit"/></svg><div class="hfp-tip" id="hfpTip"></div>`;
+ const hit=$("hfpHit"),tip=$("hfpTip"),vl=$("hfpX"),dot=$("hfpDot");
+ const mv=e=>{const svg=hit.ownerSVGElement,rc=svg.getBoundingClientRect(),px=(e.clientX-rc.left)*W/rc.width;const t=xs[0]+(px-L)/(W-L-R)*(xs[xs.length-1]-xs[0]);let i=0,bd=1e18;for(let j=0;j<xs.length;j++){const d=Math.abs(xs[j]-t);if(d<bd){bd=d;i=j}}const x=X(xs[i]),y=Y(vs[i]);vl.setAttribute("x1",x);vl.setAttribute("x2",x);vl.style.display="";dot.setAttribute("cx",x);dot.setAttribute("cy",y);dot.style.display="";tip.style.display="block";tip.textContent=fd(rows[i][0])+" · "+vs[i].toFixed(1)+"%";const sx=x*rc.width/W;tip.style.left=Math.min(Math.max(0,sx-60),rc.width-140)+"px";tip.style.top=Math.max(0,y*rc.height/H-34)+"px"};
+ hit.addEventListener("pointermove",mv);hit.addEventListener("pointerdown",mv);hit.addEventListener("pointerleave",()=>{tip.style.display="none";vl.style.display="none";dot.style.display="none"});
+}
+function esc2(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+function wire(){
+ $("hfpSer").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;ser=b.dataset.s;[...$("hfpSer").children].forEach(x=>x.classList.toggle("on",x===b));try{draw()}catch(err){console.warn("hfp",err)}});
+ $("hfpRng").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;rng=+b.dataset.r;[...$("hfpRng").children].forEach(x=>x.classList.toggle("on",x===b));try{draw()}catch(err){console.warn("hfp",err)}});
+ let to;window.addEventListener("resize",()=>{clearTimeout(to);to=setTimeout(()=>{try{draw()}catch(e){}},150)});
+ $("th").addEventListener("click",()=>setTimeout(()=>{try{draw()}catch(e){}},0));
+ window.hfpDraw=()=>{try{draw()}catch(e){console.warn("hfp",e)}};
+}
+try{wire()}catch(e){console.warn("hfp wire",e)}
+const s=document.createElement("script");s.src="positioning-data.js?v="+Date.now();s.onload=()=>window.hfpDraw&&window.hfpDraw();s.onerror=()=>{$("hfpChart").innerHTML='<p class="mut" style="padding:40px 12px">positioning-data.js failed to load.</p>'};document.head.appendChild(s);
+})();
+</script>
+</body></html>
