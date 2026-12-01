@@ -5,7 +5,7 @@ Writes positioning-data.js (window.HF_POS) next to index.html.
 Public proxies only — this is NOT Goldman Sachs Prime Book data.
 
 Series
-  beta : 63-trading-day rolling beta to SPY (x100, i.e. % beta-adjusted exposure)
+  beta : 20-trading-day rolling beta to SPY (x100, i.e. % beta-adjusted exposure)
          of an equal-weight basket of public hedge-fund trackers:
          HDG (ProShares Hedge Replication, tracks HFRI Fund Weighted Composite model),
          QAI (NYLI/IQ Hedge Multi-Strategy Tracker), FTLS (First Trust Long/Short Equity).
@@ -24,9 +24,9 @@ from datetime import datetime, timezone, timedelta
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "positioning-data.js")
-START = "2021-09-01"          # warm-up for the 63-day window; chart shows 2022+
+START = "2021-09-01"          # warm-up for the 20-day window; chart shows 2022+
 SHOW_FROM = "2022-01-01"
-WIN = 63
+WIN = 20
 BASKET = ["HDG", "QAI", "FTLS"]
 UA = {"User-Agent": "Mozilla/5.0 (master-dashboard refresh)"}
 SGT = timezone(timedelta(hours=8))

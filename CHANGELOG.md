@@ -1,3 +1,7 @@
+# Changelog — 2026-12-01 (positioning chart, 20-day window)
+- HF beta proxy now uses a 20-day rolling beta to SPY (was 63 trading days), per Hugo. Labels, method note, README and script updated; data regenerated. Latest 38.8% (30 Nov 2026).
+- GS reference note now links the original RonnieV post (28 Nov 2026 21:59 UTC) and gives corrected reading dates: ~49% low around Oct 2022, ~49% low around Apr 2025 (tariff selloff), ~84% peak around Jun 2026, ~48% now. The original chart names no data source.
+
 # Changelog — 2026-12-01 (positioning chart)
 - **Hedge-fund net exposure · public proxy** card added to the Overview tab, below the company cards. Modelled on the GS Prime Book "Fundamental L/S Net Leverage (Beta Adjusted)" chart that Bill Ackman quoted. Clearly labelled "Public proxy, not Goldman Prime Book data". Two switchable series: HF beta proxy (63-day beta to SPY of HDG/QAI/FTLS, daily) and CFTC leveraged funds net in S&P 500 + Nasdaq-100 e-minis (weekly). Includes 6M/1Y/2Y/All range buttons, hover values, the 2022 and 2025 lows and the 2026 high annotated, and the current value circled in red. A fixed note gives the quoted GS screenshot figures (~48% now, ~49% lows, ~84% peak); these are not live data.
 - New `scripts/refresh_positioning.py` writes `positioning-data.js`; run it in the daily refresh (see README). Tab count still 2 of a 6 maximum.
