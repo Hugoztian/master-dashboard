@@ -1,3 +1,6 @@
+# Changelog — 2026-12-01
+- Daily refresh: all ten supervised data.js feeds return 200 and load at runtime (MU, NVDA, LMND rebuilt today 07:4x SGT). Fallback last-updated stamp set to 1 Dec 2026, 08:10 SGT. Layout, 6-tab limit, stale marking and SpaceX CapEx hold unchanged.
+
 # Changelog — 2026-11-30
 - Refresh against 30 Nov 2026 sibling data.js (all ten supervised dashboards published today, including Lemonade tip 7b2470d at 07:48 SGT). Last-updated fallback at the top of Overview is 30 Nov 2026, 13:26 SGT; the live stamp is still the page refresh time in SGT plus the latest bot data build. Builds older than 48 hours stay marked stale.
 - **Coming up** now sits beside What’s new on the same tab, soonest first, with the next 48 hours highlighted. Items are merged from each bot’s comingUp / coming / upcoming lists, plus next-earnings fallbacks for Micron and Nvidia (SpaceX has no upcoming date after its already-reported Q3). Fuzzy dates such as “Rest of 2026” or “2027 Q1” are kept and sorted; clearly past items are dropped.
