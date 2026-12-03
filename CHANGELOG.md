@@ -1,3 +1,6 @@
+# Changelog — 2026-12-03
+- Daily refresh: all ten supervised data.js feeds return 200 (rebuilt this morning: MU, NVDA, SPCX, TSLA, META, LMND). Last built earlier: GOOG (2 Dec 2026, 8:44 AM SGT), BRKB (2026-12-02 08:49), AI Datacenter (2 Dec 2026, 8:26 AM SGT), Neocloud Credit (2026-12-02T08:42:15+08:00). None older than ~36 hours. Fallback last-updated stamp set to 3 Dec 2026, 08:23 SGT. Positioning proxy refreshed (beta: 1234 points, last ['2026-12-02', 38.6] cftc: 256 points, last ['2026-11-24', -9.3]). KPI / What's new / Coming up mappings unchanged.
+
 # Changelog — 2026-12-01 (positioning chart, 20-day window)
 - HF beta proxy now uses a 20-day rolling beta to SPY (was 63 trading days), per Hugo. Labels, method note, README and script updated; data regenerated. Latest 38.8% (30 Nov 2026).
 - GS reference note now links the original RonnieV post (28 Nov 2026 21:59 UTC) and gives corrected reading dates: ~49% low around Oct 2022, ~49% low around Apr 2025 (tariff selloff), ~84% peak around Jun 2026, ~48% now. The original chart names no data source.
