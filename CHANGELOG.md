@@ -1,3 +1,6 @@
+# Changelog — 2026-12-10
+- Daily refresh: all ten supervised data.js feeds return 200 (rebuilt this morning: MU, NVDA, SPCX, TSLA, META, LMND). Last built earlier: GOOG (9 Dec 2026, 8:44 AM SGT), BRKB (2026-12-09 08:49), AI Datacenter (9 Dec 2026, 8:35 AM SGT), Neocloud Credit (2026-12-09T08:40:17+08:00). None older than ~36 hours. Fallback last-updated stamp set to 10 Dec 2026, 08:15 SGT. Positioning proxy refreshed (beta: 1239 points, last ['2026-12-09', 35.3] cftc: 257 points, last ['2026-12-01', -10.8]). KPI / What's new / Coming up mappings unchanged.
+
 # Changelog — 2026-12-09
 - Daily refresh: all ten supervised data.js feeds return 200 (rebuilt this morning: MU, NVDA, SPCX, META, LMND). Last built earlier: GOOG (8 Dec 2026, 8:50 AM SGT), TSLA (2026-12-05 07:50 SGT), BRKB (2026-12-08 08:48), AI Datacenter (8 Dec 2026, 8:29 AM SGT), Neocloud Credit (2026-12-08T09:01:44+08:00); stale (>~36h): Tesla (2026-12-05 07:50 SGT). Fallback last-updated stamp set to 9 Dec 2026, 08:18 SGT. Positioning proxy refreshed (beta: 1238 points, last ['2026-12-08', 35.2] cftc: 257 points, last ['2026-12-01', -10.8]). KPI / What's new / Coming up mappings unchanged.
 
